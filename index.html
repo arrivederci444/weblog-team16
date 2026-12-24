@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第16小组 网站流量日志数据分析报表系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/echarts.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">16</div>
+      <div class="brand-text">
+        <h1>第16小组 网站流量日志数据分析报表系统</h1>
+        <p>小组成员：胡国庆　张致远　龙文俊　郭梦航　·　指导教师：陈利</p>
+      </div>
+    </div>
+    <div class="data-source">
+      <span class="dot"></span> 数据源：MySQL · logdb_WeblogTeam16（离线报表）
+    </div>
+  </header>
+  <nav class="tabs">
+    <a href="index.html" class="active">总览</a>
+    <a href="pv.html" class="">页面浏览量 PV</a>
+    <a href="uip.html" class="">独立 IP 数 UIP</a>
+    <a href="br.html" class="">跳出率 BR</a>
+    <a href="nip.html" class="">新增 IP 数 NIP</a>
+    <a href="time.html" class="">用户每小时 PV</a>
+    <a href="source.html" class="">用户来源域名</a>
+    <a href="browser.html" class="">用户访问设备（浏览器）</a>
+  </nav>
+  <main>
+
+<section class="hero">
+  <div>
+    <h2>2026 年 11 月网站流量日志分析总览</h2>
+    <p>数据来源：实验五 Hive 统计分析结果 → 实验六 Sqoop 导出至 MySQL logdb_WeblogTeam16 → 实验七 Flask + PyEcharts 可视化展示（GitHub Pages 静态版）</p>
+  </div>
+  <span class="hero-tag">共 31 天数据</span>
+</section>
+
+<section class="stat-grid">
+  <div class="stat-card blue">
+    <span class="stat-label">总页面浏览量 PV</span>
+    <strong>94,056</strong>
+    <small>日均 3,034 次</small>
+  </div>
+  <div class="stat-card teal">
+    <span class="stat-label">独立 IP 数（累计）</span>
+    <strong>3,815</strong>
+    <small>新增 IP 合计与独立 IP 一致</small>
+  </div>
+  <div class="stat-card violet">
+    <span class="stat-label">日均页面浏览量</span>
+    <strong>3,034</strong>
+    <small>31 天平均</small>
+  </div>
+  <div class="stat-card amber">
+    <span class="stat-label">整体加权跳出率</span>
+    <strong>1.44%</strong>
+    <small>按每日访问量加权计算</small>
+  </div>
+</section>
+
+<section class="chart-grid">
+  <a class="chart-card-link" href="pv.html">
+    <div class="card-head">
+      <span class="index">01</span>
+      <span class="badge">折线图</span>
+    </div>
+    <h3>页面浏览量 PV</h3>
+    <p>按请求日期统计每日页面浏览量（PV），反映网站整体访问规模与访问趋势。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="uip.html">
+    <div class="card-head">
+      <span class="index">02</span>
+      <span class="badge">柱状图</span>
+    </div>
+    <h3>独立 IP 数 UIP</h3>
+    <p>按日期统计一天内访问网站的不同独立 IP 个数（COUNT(DISTINCT ip)）。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="br.html">
+    <div class="card-head">
+      <span class="index">03</span>
+      <span class="badge">复杂折线图</span>
+    </div>
+    <h3>跳出率 BR</h3>
+    <p>每日仅访问一个页面便离开的访问次数占全部访问次数的比例，并叠加 5 日移动平均线。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="nip.html">
+    <div class="card-head">
+      <span class="index">04</span>
+      <span class="badge">柱状图</span>
+    </div>
+    <h3>新增 IP 数 NIP</h3>
+    <p>按日期统计首次访问网站的新增 IP 数量，通过窗口函数 ROW_NUMBER() 识别。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="time.html">
+    <div class="card-head">
+      <span class="index">05</span>
+      <span class="badge">柱状图</span>
+    </div>
+    <h3>用户每小时 PV</h3>
+    <p>将 2026 年 11 月全部日期的每小时 PV 按小时汇总，展示用户一天内的访问高峰分布。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="source.html">
+    <div class="card-head">
+      <span class="index">06</span>
+      <span class="badge">饼图</span>
+    </div>
+    <h3>用户来源域名</h3>
+    <p>按来源域名 referer_domain 统计访问次数占比，可按日期筛选查看每天或全月汇总的来源分布。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+  <a class="chart-card-link" href="browser.html">
+    <div class="card-head">
+      <span class="index">07</span>
+      <span class="badge">复杂折线图</span>
+    </div>
+    <h3>用户访问设备（浏览器）</h3>
+    <p>将 476 种 user_agent 归类为 IE、QQ 浏览器、Chrome、搜狗浏览器、Edge 等，按天展示各类浏览器访问量趋势。</p>
+    <span class="go">查看可视化报表 →</span>
+  </a>
+</section>
+
+  </main>
+  <footer>
+    Hadoop 实训 · 网站流量日志数据分析系统 · 第16小组（胡国庆、张致远、龙文俊、郭梦航） · Flask + PyEcharts + ECharts
+  </footer>
+</body>
+</html>

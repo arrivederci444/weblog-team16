@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第16小组 网站流量日志数据分析报表系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/echarts.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">16</div>
+      <div class="brand-text">
+        <h1>第16小组 网站流量日志数据分析报表系统</h1>
+        <p>小组成员：胡国庆　张致远　龙文俊　郭梦航　·　指导教师：陈利</p>
+      </div>
+    </div>
+    <div class="data-source">
+      <span class="dot"></span> 数据源：MySQL · logdb_WeblogTeam16（离线报表）
+    </div>
+  </header>
+  <nav class="tabs">
+    <a href="index.html" class="">总览</a>
+    <a href="pv.html" class="">页面浏览量 PV</a>
+    <a href="uip.html" class="">独立 IP 数 UIP</a>
+    <a href="br.html" class="active">跳出率 BR</a>
+    <a href="nip.html" class="">新增 IP 数 NIP</a>
+    <a href="time.html" class="">用户每小时 PV</a>
+    <a href="source.html" class="">用户来源域名</a>
+    <a href="browser.html" class="">用户访问设备（浏览器）</a>
+  </nav>
+  <main>
+
+<section class="chart-head">
+  <div>
+    <h2>跳出率 BR <span class="badge">复杂折线图</span></h2>
+    <p>每日仅访问一个页面便离开的访问次数占全部访问次数的比例，并叠加 5 日移动平均线。</p>
+  </div>
+
+</section>
+
+<section class="chart-card">
+  <div id="chart" class="chart"></div>
+</section>
+
+  <script>
+    (function () {
+      var chart = echarts.init(document.getElementById('chart'));
+      var option = {
+    "backgroundColor": "#ffffff",
+    "animation": false,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "\u6bcf\u65e5\u8df3\u51fa\u7387 BR",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbol": "circle",
+            "symbolSize": 6,
+            "showSymbol": true,
+            "smooth": true,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2026-11-01",
+                    0.0085
+                ],
+                [
+                    "2026-11-02",
+                    0.0097
+                ],
+                [
+                    "2026-11-03",
+                    0.0069
+                ],
+                [
+                    "2026-11-04",
+                    0.0093
+                ],
+                [
+                    "2026-11-05",
+                    0.0078
+                ],
+                [
+                    "2026-11-06",
+                    0.0109
+                ],
+                [
+                    "2026-11-07",
+                    0.0115
+                ],
+                [
+                    "2026-11-08",
+                    0.0096
+                ],
+                [
+                    "2026-11-09",
+                    0.0063
+                ],
+                [
+                    "2026-11-10",
+                    0.0077
+                ],
+                [
+                    "2026-11-11",
+                    0.0092
+                ],
+                [
+                    "2026-11-12",
+                    0.0109
+                ],
+                [
+                    "2026-11-13",
+                    0.0138
+                ],
+                [
+                    "2026-11-14",
+                    0.0147
+                ],
+                [
+                    "2026-11-15",
+                    0.0122
+                ],
+                [
+                    "2026-11-16",
+                    0.0108
+                ],
+                [
+                    "2026-11-17",
+                    0.0204
+                ],
+                [
+                    "2026-11-18",
+                    0.0288
+                ],
+                [
+                    "2026-11-19",
+                    0.0253
+                ],
+                [
+                    "2026-11-20",
+                    0.0239
+                ],
+                [
+                    "2026-11-21",
+                    0.0413
+                ],
+                [
+                    "2026-11-22",
+                    0.0264
+                ],
+                [
+                    "2026-11-23",
+                    0.0382
+                ],
+                [
+                    "2026-11-24",
+                    0.0333
+                ],
+                [
+                    "2026-11-25",
+                    0.0427
+                ],
+                [
+                    "2026-11-26",
+                    0.0404
+                ],
+                [
+                    "2026-11-27",
+                    0.033
+                ],
+                [
+                    "2026-11-28",
+                    0.0747
+                ],
+                [
+                    "2026-11-29",
+                    0.0528
+                ],
+                [
+                    "2026-11-30",
+                    0.0535
+                ],
+                [
+                    "2026-12-01",
+                    0.6667
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false,
+                "width": 3,
+                "color": "#f59e0b"
+            },
+            "areaStyle": {
+                "opacity": 0.22,
+                "color": "#f59e0b"
+            },
+            "markPoint": {
+                "symbolSize": 44,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "fontSize": 10,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "name": "\u6700\u9ad8",
+                        "type": "max"
+                    },
+                    {
+                        "name": "\u6700\u4f4e",
+                        "type": "min"
+                    }
+                ]
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "fontSize": 11,
+                    "formatter": "\u65e5\u5747 {c}",
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "name": "\u65e5\u5747",
+                        "type": "average"
+                    }
+                ]
+            },
+            "itemStyle": {
+                "color": "#f59e0b"
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "5 \u65e5\u79fb\u52a8\u5e73\u5747",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": true,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2026-11-01",
+                    null
+                ],
+                [
+                    "2026-11-02",
+                    null
+                ],
+                [
+                    "2026-11-03",
+                    null
+                ],
+                [
+                    "2026-11-04",
+                    null
+                ],
+                [
+                    "2026-11-05",
+                    0.0084
+                ],
+                [
+                    "2026-11-06",
+                    0.0089
+                ],
+                [
+                    "2026-11-07",
+                    0.0093
+                ],
+                [
+                    "2026-11-08",
+                    0.0098
+                ],
+                [
+                    "2026-11-09",
+                    0.0092
+                ],
+                [
+                    "2026-11-10",
+                    0.0092
+                ],
+                [
+                    "2026-11-11",
+                    0.0089
+                ],
+                [
+                    "2026-11-12",
+                    0.0087
+                ],
+                [
+                    "2026-11-13",
+                    0.0096
+                ],
+                [
+                    "2026-11-14",
+                    0.0113
+                ],
+                [
+                    "2026-11-15",
+                    0.0122
+                ],
+                [
+                    "2026-11-16",
+                    0.0125
+                ],
+                [
+                    "2026-11-17",
+                    0.0144
+                ],
+                [
+                    "2026-11-18",
+                    0.0174
+                ],
+                [
+                    "2026-11-19",
+                    0.0195
+                ],
+                [
+                    "2026-11-20",
+                    0.0218
+                ],
+                [
+                    "2026-11-21",
+                    0.0279
+                ],
+                [
+                    "2026-11-22",
+                    0.0291
+                ],
+                [
+                    "2026-11-23",
+                    0.031
+                ],
+                [
+                    "2026-11-24",
+                    0.0326
+                ],
+                [
+                    "2026-11-25",
+                    0.0364
+                ],
+                [
+                    "2026-11-26",
+                    0.0362
+                ],
+                [
+                    "2026-11-27",
+                    0.0375
+                ],
+                [
+                    "2026-11-28",
+                    0.0448
+                ],
+                [
+                    "2026-11-29",
+                    0.0487
+                ],
+                [
+                    "2026-11-30",
+                    0.0509
+                ],
+                [
+                    "2026-12-01",
+                    0.1761
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false,
+                "width": 2,
+                "type": "dashed",
+                "color": "#2563eb"
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "itemStyle": {
+                "color": "#2563eb"
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u6bcf\u65e5\u8df3\u51fa\u7387 BR",
+                "5 \u65e5\u79fb\u52a8\u5e73\u5747"
+            ],
+            "selected": {},
+            "show": true,
+            "left": "center",
+            "top": "11%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "rotate": 35,
+                "margin": 8,
+                "fontSize": 10,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "boundaryGap": false,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2026-11-01",
+                "2026-11-02",
+                "2026-11-03",
+                "2026-11-04",
+                "2026-11-05",
+                "2026-11-06",
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13",
+                "2026-11-14",
+                "2026-11-15",
+                "2026-11-16",
+                "2026-11-17",
+                "2026-11-18",
+                "2026-11-19",
+                "2026-11-20",
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-24",
+                "2026-11-25",
+                "2026-11-26",
+                "2026-11-27",
+                "2026-11-28",
+                "2026-11-29",
+                "2026-11-30",
+                "2026-12-01"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "\u8df3\u51fa\u7387",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u8df3\u51fa\u7387 BR \u65e5\u8d70\u52bf\u4e0e 5 \u65e5\u79fb\u52a8\u5e73\u5747\uff08\u590d\u6742\u6298\u7ebf\u56fe\uff09",
+            "target": "blank",
+            "subtext": "2026-11-01 \u81f3 2026-12-01 \u00b7 \u65e5\u5747\u503c 0.0439\uff0812-01 \u4ec5 6 \u6b21\u8bbf\u95ee\uff0c\u8df3\u51fa\u7387 0.6667 \u4e3a\u5f02\u5e38\u9ad8\u70b9\uff09",
+            "subtarget": "blank",
+            "left": "center",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#0f172a",
+                "fontWeight": "bold",
+                "fontSize": 20,
+                "richInheritPlainLabel": true
+            },
+            "subtextStyle": {
+                "color": "#64748b",
+                "fontSize": 12,
+                "richInheritPlainLabel": true
+            }
+        }
+    ],
+    "toolbox": {
+        "show": true,
+        "orient": "horizontal",
+        "itemSize": 15,
+        "itemGap": 10,
+        "left": "80%",
+        "feature": {
+            "saveAsImage": {
+                "type": "png",
+                "backgroundColor": "auto",
+                "connectedBackgroundColor": "#fff",
+                "show": true,
+                "pixelRatio": 1
+            },
+            "restore": {
+                "show": true
+            },
+            "dataView": {
+                "show": true,
+                "readOnly": false,
+                "backgroundColor": "#fff",
+                "textareaColor": "#fff",
+                "textareaBorderColor": "#333",
+                "textColor": "#000",
+                "buttonColor": "#c23531",
+                "buttonTextColor": "#fff"
+            },
+            "dataZoom": {
+                "show": true,
+                "title": {},
+                "icon": {},
+                "filterMode": "filter"
+            },
+            "magicType": {
+                "show": true,
+                "type": [
+                    "line",
+                    "bar",
+                    "stack",
+                    "tiled"
+                ],
+                "title": {},
+                "icon": {}
+            }
+        }
+    },
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+      chart.setOption(option, true);
+      window.addEventListener('resize', function () { chart.resize(); });
+
+    })();
+  </script>
+
+  </main>
+  <footer>
+    Hadoop 实训 · 网站流量日志数据分析系统 · 第16小组（胡国庆、张致远、龙文俊、郭梦航） · Flask + PyEcharts + ECharts
+  </footer>
+</body>
+</html>

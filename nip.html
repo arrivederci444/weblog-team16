@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第16小组 网站流量日志数据分析报表系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/echarts.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">16</div>
+      <div class="brand-text">
+        <h1>第16小组 网站流量日志数据分析报表系统</h1>
+        <p>小组成员：胡国庆　张致远　龙文俊　郭梦航　·　指导教师：陈利</p>
+      </div>
+    </div>
+    <div class="data-source">
+      <span class="dot"></span> 数据源：MySQL · logdb_WeblogTeam16（离线报表）
+    </div>
+  </header>
+  <nav class="tabs">
+    <a href="index.html" class="">总览</a>
+    <a href="pv.html" class="">页面浏览量 PV</a>
+    <a href="uip.html" class="">独立 IP 数 UIP</a>
+    <a href="br.html" class="">跳出率 BR</a>
+    <a href="nip.html" class="active">新增 IP 数 NIP</a>
+    <a href="time.html" class="">用户每小时 PV</a>
+    <a href="source.html" class="">用户来源域名</a>
+    <a href="browser.html" class="">用户访问设备（浏览器）</a>
+  </nav>
+  <main>
+
+<section class="chart-head">
+  <div>
+    <h2>新增 IP 数 NIP <span class="badge">柱状图</span></h2>
+    <p>按日期统计首次访问网站的新增 IP 数量，通过窗口函数 ROW_NUMBER() 识别。</p>
+  </div>
+
+</section>
+
+<section class="chart-card">
+  <div id="chart" class="chart"></div>
+</section>
+
+  <script>
+    (function () {
+      var chart = echarts.init(document.getElementById('chart'));
+      var option = {
+    "backgroundColor": "#ffffff",
+    "animation": false,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u65b0\u589e IP \u6570 NIP \u65e5\u7edf\u8ba1",
+            "legendHoverLink": true,
+            "data": [
+                148,
+                279,
+                218,
+                164,
+                105,
+                89,
+                138,
+                235,
+                215,
+                202,
+                178,
+                197,
+                150,
+                107,
+                126,
+                161,
+                98,
+                104,
+                71,
+                88,
+                64,
+                74,
+                88,
+                88,
+                94,
+                102,
+                88,
+                50,
+                42,
+                50,
+                2
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMaxWidth": 26,
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "markPoint": {
+                "symbolSize": 44,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "fontSize": 10,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "name": "\u6700\u9ad8",
+                        "type": "max"
+                    },
+                    {
+                        "name": "\u6700\u4f4e",
+                        "type": "min"
+                    }
+                ]
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "fontSize": 11,
+                    "formatter": "\u65e5\u5747 {c}",
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "name": "\u65e5\u5747",
+                        "type": "average"
+                    }
+                ]
+            },
+            "itemStyle": {
+                "color": "#8b5cf6"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u65b0\u589e IP \u6570 NIP \u65e5\u7edf\u8ba1"
+            ],
+            "selected": {},
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "rotate": 35,
+                "margin": 8,
+                "fontSize": 10,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2026-11-01",
+                "2026-11-02",
+                "2026-11-03",
+                "2026-11-04",
+                "2026-11-05",
+                "2026-11-06",
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13",
+                "2026-11-14",
+                "2026-11-15",
+                "2026-11-16",
+                "2026-11-17",
+                "2026-11-18",
+                "2026-11-19",
+                "2026-11-20",
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-24",
+                "2026-11-25",
+                "2026-11-26",
+                "2026-11-27",
+                "2026-11-28",
+                "2026-11-29",
+                "2026-11-30",
+                "2026-12-01"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "\u6570\u91cf\uff08\u4e2a\uff09",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u65b0\u589e IP \u6570 NIP \u65e5\u7edf\u8ba1",
+            "target": "blank",
+            "subtext": "2026-11-01 \u81f3 2026-12-01 \u00b7 \u5168\u6708\u65b0\u589e IP \u5408\u8ba1 3,815 \u4e2a \u00b7 \u4e0e\u603b\u4f53\u72ec\u7acb IP \u6570\u4e00\u81f4",
+            "subtarget": "blank",
+            "left": "center",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#0f172a",
+                "fontWeight": "bold",
+                "fontSize": 20,
+                "richInheritPlainLabel": true
+            },
+            "subtextStyle": {
+                "color": "#64748b",
+                "fontSize": 12,
+                "richInheritPlainLabel": true
+            }
+        }
+    ],
+    "toolbox": {
+        "show": true,
+        "orient": "horizontal",
+        "itemSize": 15,
+        "itemGap": 10,
+        "left": "80%",
+        "feature": {
+            "saveAsImage": {
+                "type": "png",
+                "backgroundColor": "auto",
+                "connectedBackgroundColor": "#fff",
+                "show": true,
+                "pixelRatio": 1
+            },
+            "restore": {
+                "show": true
+            },
+            "dataView": {
+                "show": true,
+                "readOnly": false,
+                "backgroundColor": "#fff",
+                "textareaColor": "#fff",
+                "textareaBorderColor": "#333",
+                "textColor": "#000",
+                "buttonColor": "#c23531",
+                "buttonTextColor": "#fff"
+            },
+            "dataZoom": {
+                "show": true,
+                "title": {},
+                "icon": {},
+                "filterMode": "filter"
+            },
+            "magicType": {
+                "show": true,
+                "type": [
+                    "line",
+                    "bar",
+                    "stack",
+                    "tiled"
+                ],
+                "title": {},
+                "icon": {}
+            }
+        }
+    },
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+      chart.setOption(option, true);
+      window.addEventListener('resize', function () { chart.resize(); });
+
+    })();
+  </script>
+
+  </main>
+  <footer>
+    Hadoop 实训 · 网站流量日志数据分析系统 · 第16小组（胡国庆、张致远、龙文俊、郭梦航） · Flask + PyEcharts + ECharts
+  </footer>
+</body>
+</html>
