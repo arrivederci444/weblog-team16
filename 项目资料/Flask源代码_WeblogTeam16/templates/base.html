@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}第16小组 网站流量日志数据分析报表系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">16</div>
+      <div class="brand-text">
+        <h1>第16小组 网站流量日志数据分析报表系统</h1>
+        <p>小组成员：胡国庆　张致远　龙文俊　郭梦航　·　指导教师：陈利</p>
+      </div>
+    </div>
+    <div class="data-source">
+      <span class="dot"></span> 数据源：MySQL · logdb_WeblogTeam16
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="/" class="{% if active == 'home' %}active{% endif %}">总览</a>
+    {% for c in charts %}
+    <a href="/chart/{{ c.key }}" class="{% if active == c.key %}active{% endif %}">{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    Hadoop 实训 · 网站流量日志数据分析系统 · 第16小组（胡国庆、张致远、龙文俊、郭梦航） · Flask + PyEcharts + ECharts
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

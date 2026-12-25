@@ -1,0 +1,384 @@
+════════════════════════════════════════════════════════════════════
+Hadoop 实训 第16小组 项目说明文档（队友答辩必读）
+小组成员：胡国庆、张致远、龙文俊、郭梦航
+指导教师：陈利
+班级：2024数据科学与大数据技术1班
+════════════════════════════════════════════════════════════════════
+
+【0. 先看这里：一句话说清这个项目】
+--------------------------------------------------------------------
+这个实训做的是一个“网站流量日志数据分析系统”：
+把网站产生的访问日志，用 Flume 采集到 HDFS，用 MapReduce 清洗掉脏数据，
+用 Hive 建数据仓库并统计 7 个 KPI 指标，用 Sqoop 把结果导出到 MySQL，
+最后用 Python + Flask + PyEcharts + ECharts 做成可视化网页报表。
+
+完整数据流程：
+原始日志
+  → Flume 采集
+  → HDFS /weblogs/2026/12
+  → MapReduce 清洗
+  → HDFS /cleanweblogs/2026_12
+  → Hive 数据仓库 logdb_WeblogTeam16.logs_WeblogTeam16（分区 logdate=2026-11）
+  → HiveQL 统计分析，生成 7 张结果表
+  → Sqoop 导出到 MySQL logdb_WeblogTeam16 的 7 张表
+  → Flask + PyEcharts + ECharts 可视化报表
+  → GitHub Pages 静态页面（https://arrivederci444.github.io/weblog-team16/）
+
+【1. 在线访问地址与代码仓库】
+--------------------------------------------------------------------
+在线网页（任何人、手机/电脑浏览器都能打开，不需要虚拟机开机）：
+https://arrivederci444.github.io/weblog-team16/
+
+GitHub 仓库（网页源码 + 项目资料 + 本说明文档）：
+https://github.com/arrivederci444/weblog-team16
+
+旧项目（不是本次 Hadoop 实训，是之前的音乐站，不要混淆）：
+https://arrivederci444.github.io/mosm/
+
+在线网页的 8 个页面：
+  index.html    系统总览（4 个指标卡 + 7 个图表入口）
+  pv.html       页面浏览量 PV 折线图
+  uip.html      独立 IP 数 UIP 柱状图
+  br.html       跳出率 BR 复杂折线图（含 5 日移动平均）
+  nip.html      新增 IP 数 NIP 柱状图
+  time.html     用户每小时 PV 柱状图
+  source.html   用户来源域名饼图（支持按日期切换）
+  browser.html  用户访问设备（浏览器）多系列折线图
+
+网页标题显示：“第16小组 网站流量日志数据分析报表系统”
+页面顶部显示：胡国庆、张致远、龙文俊、郭梦航；指导教师：陈利。
+注意：GitHub Pages 上的是静态版，数据是当前 2026 年 11 月结果的快照，
+不会自动从 MySQL 更新；如果老师要看连接 MySQL 的动态版，需要启动虚拟机里的 Flask。
+
+【2. 文件与目录逐个说明】
+--------------------------------------------------------------------
+一、最终报告/
+  《大数据Hadoop实验》实践报告-胡国庆.docx
+    就是七个实验合并后的完整综合实践报告（57 页），含：
+    实践名称、实践目的、实践原理、实践时间、实践仪器、实践步骤（实验一至七）、
+    实践结果（含全部截图）、实践认识、实践分工明细，
+    文末有附录一至附录六（KPI.java、LogCleaner.java、实验四HiveQL、实验五HiveQL、
+    实验六SQL与Sqoop、实验七app.py）。
+
+二、分实验报告/
+  47胡国庆实验一 项目需求分析.docx
+  47胡国庆实验二 数据采集.docx
+  47胡国庆实验三 数据预处理.docx
+  47胡国庆实验四 数据仓库.docx
+  47胡国庆实验五 数据分析.docx
+  47胡国庆实验六 数据导出.docx
+  47胡国庆实验七 数据报表展示.docx
+  这 7 份是每个实验单独的报告，内容和最终综合报告对应章节一致。
+  如果老师只要某个实验，就发对应的那一份；如果要全套，就发综合报告或压缩包。
+
+三、实验截图/
+  实验二截图_5文件/  ：Flume 启动、采集完成与 HDFS 文件、查看日志内容、备份下载 4 张
+  实验三截图_清洗结果/：/cleanweblogs 目录、清洗后数据、MapReduce 作业成功 3 张
+  实验四截图_数据仓库/：数据库与表结构、分区与数据量、样例数据、HDFS 存储目录 4 张
+  实验五截图_数据分析/：PV与UIP、BR与NIP、每小时PV、来源与浏览器 4 张
+  实验六截图_数据导出/：MySQL 建库建表、全部表结构、Sqoop导出结果、查询PV/UIP/BR/NIP、
+                         查询Time/Source/Browser、mysqldump导出sql 6 张
+  实验七截图_数据报表展示/：Flask项目结构、Flask启动、系统总览、PV、UIP、BR、NIP、
+                             每小时PV、来源域名、浏览器统计 10 张
+  （实验一的 8 张环境验证图直接嵌在实验一报告和最终报告里，没有单独放截图文件夹。）
+
+四、Flask源代码_WeblogTeam16/（实验七动态版源码）
+  app.py
+    整个实验七的后端主程序，包括：
+    - DB_CONFIG：MySQL 连接配置（127.0.0.1:3306，root/root，库 logdb_WeblogTeam16）
+    - query()：封装 PyMySQL 查询，返回字典列表
+    - CHART_LIST：7 个 KPI 的名称、图表类型、说明
+    - PALETTE：图表颜色列表
+    - classify_browser()：把 user_agent 归类为 IE、QQ浏览器、Chrome、搜狗、Edge 等
+    - chart_pv() / chart_uip() / chart_br() / chart_nip() / chart_time() /
+      chart_source() / chart_browser()：7 个图表构造函数
+    - @app.route('/')：总览页
+    - @app.route('/chart/<name>')：图表页面
+    - @app.route('/api/option/<name>')：返回 PyEcharts 图表配置 JSON
+    - 最后一行 app.run(host='0.0.0.0', port=5000, debug=False)：启动 5000 端口
+  templates/base.html    公共页面框架：标题、成员信息、导航栏、页脚
+  templates/index.html   总览页模板：4 个核心指标卡 + 7 个图表入口
+  templates/chart.html   图表页模板：ECharts 初始化、加载 option、来源域名日期下拉筛选
+  static/css/style.css   页面样式
+  static/js/echarts.min.js  ECharts 离线绘图库（来自老师实验七示例素材）
+
+五、在线网页_GitHubPages/（实验七静态版源码，已部署到 GitHub Pages）
+  index.html、pv.html、uip.html、br.html、nip.html、time.html、
+  source.html、browser.html、css/style.css、js/echarts.min.js
+  这是把当前 MySQL 数据导出成固定图表配置后生成的静态页面，
+  双击 index.html 也能在本地浏览器打开，不依赖 Flask 和 MySQL。
+
+六、脚本与SQL/
+  exp4.sql               实验四 HiveQL：建临时表、数据库、外部分区表、加分区、导入数据
+  exp5.sql               实验五 HiveQL：创建视图和 7 张 KPI 结果表的完整脚本
+  exp6_mysql_create.sql  实验六 MySQL 建库建表 SQL
+  exp6_sqoop_all.sh      实验六 Sqoop 导出 7 张表的脚本
+  exp6_mysqldump.sh      实验六 mysqldump 备份命令
+
+七、原始数据与参数/
+  原始日志/42.access.log-20261201
+    老师给的原始访问日志，24,485,623 字节，94,084 行；
+    这就是实验二要采集的源文件。
+  Flume采集结果_HDFS_weblogs_2026_12/
+    Flume 采集到 HDFS /weblogs/2026/12 下的 5 个日志文件：
+    weblogs_.1798009257289.log  5,263,413 字节
+    weblogs_.1798009257290.log  5,263,386 字节
+    weblogs_.1798009257291.log  5,263,266 字节
+    weblogs_.1798009257292.log  5,262,974 字节
+    weblogs_.1798009257293.log  3,432,584 字节
+    合计 24,485,623 字节。
+  清洗结果_cleanweblogs_2026_12/part-r-00000
+    实验三 MapReduce 清洗后的有效日志，26,196,610 字节，94,056 行。
+  MySQL数据库备份/test16.sql
+    实验六 mysqldump 导出的 MySQL 数据库备份，341,062 字节，
+    包含 logdb_WeblogTeam16 的 7 张表的建表语句和数据插入语句（7 条 INSERT INTO）。
+  配置文件/
+    hdfsspool16.conf    Flume 配置文件（Spooling Directory Source + File Channel + HDFS Sink）
+    core-site.xml       Hadoop 核心配置（fs.defaultFS=hdfs://localhost:9000）
+    hdfs-site.xml       HDFS 配置
+    mapred-site.xml     MapReduce 配置（运行在 YARN 上）
+    yarn-site.xml       YARN 配置
+    hive-site.xml       Hive 配置（MySQL 元数据库连接）
+    sqoop-env.sh        Sqoop 环境变量配置
+  实验三源代码_WeblogTeam16/
+    exp3_WeblogTeam16.tar.gz  实验三 Maven 工程源码压缩包（KPI.java、LogCleaner.java、pom.xml 等）
+    weblogteam16.jar          实验三打包后的 MapReduce 作业 jar
+  脚本与SQL/（内容同“六、脚本与SQL/”）
+
+八、Hadoop实训_第16小组_提交材料.zip
+  上面所有提交材料的压缩包，约 12.6MB，直接发队友/老师最方便。
+
+九、虚拟机里的关键路径（如果老师要现场看虚拟机）
+  Hadoop 安装目录：/opt/hadoop-3.1.2
+  Hive 安装目录：/opt/apache-hive-3.1.2-bin
+  Flume 安装目录：/opt/flume-1.9.0
+  Flume 配置文件：/opt/flume-1.9.0/conf/hdfsspool16.conf
+  Sqoop 安装目录：/opt/sqoop-1.4.6
+  实验三工程：/home/hadoop/WeblogTeam16（源码 src/、pom.xml、weblogteam16.jar）
+  实验七工程：/home/hadoop/PycharmProjects/WeblogTeam16（app.py、templates、static）
+  MySQL 备份：/home/hadoop/test16.sql
+  原始日志：/home/hadoop/42.access.log-20261201
+  HDFS 采集结果：/weblogs/2026/12
+  HDFS 清洗结果：/cleanweblogs/2026_12/part-r-00000
+  Hive 仓库目录：/hive_data/logdb_weblogteam16/logs_weblogteam16/logdate=2026-11
+
+【3. 七个实验逐个速记（老师提问照着答）】
+--------------------------------------------------------------------
+实验一 项目需求分析
+- 目的：明确系统需求，确定要统计的 7 个 KPI，设计总体架构，搭建大数据环境。
+- 环境：Ubuntu、JDK 1.8.0_351、Eclipse、MySQL 8.0.46、Hadoop 3.1.2、
+  Hive 3.1.2、Flume 1.9.0、Sqoop 1.4.6。
+- 7 个 KPI：PV、UIP、BR、NIP、每小时 PV、来源域名、浏览器/访问设备。
+- 虚拟机主机名 desktop，IP 192.168.146.129，HDFS 地址 hdfs://localhost:9000。
+- 实验结果：8 张环境验证截图（java、eclipse、mysql、systemctl mysql、
+  hadoop version、hive --version、flume-ng version、sqoop version）。
+
+实验二 数据采集
+- 工具：Flume 1.9.0，配置文件 hdfsspool16.conf。
+- 结构：Spooling Directory Source r1 → File Channel c1 → HDFS Sink k1。
+- 关键参数：
+  spoolDir=/home/hadoop/flume/source/weblogs
+  hdfs.path=hdfs://localhost:9000/weblogs/%Y/%m
+  filePrefix=weblogs_，fileSuffix=.log
+  rollSize=5242880（5MB 滚动），batchSize=1000，roundValue=1 hour
+- 结果：采集到 HDFS /weblogs/2026/12 下 5 个文件，总大小 24,485,623 字节，
+  源文件被重命名为 .COMPLETED；源日志 94,084 行。
+- 注意：问为什么 5 个文件？因为 rollSize 设为 5MB，24.5MB 日志按约 5MB 滚动拆分。
+
+实验三 数据预处理
+- 工程：/home/hadoop/WeblogTeam16，包 com.weblog，类 KPI、LogCleaner。
+- KPI.java：自定义 Writable 实体类，把一行 Nginx 访问日志解析成 ip、time_local、
+  url、quantity、referer、referer_domain、user_agent、status 等字段。
+- LogCleaner.java：MapReduce 清洗程序，Mapper 解析并过滤脏数据/状态码 499，
+  Reducer/输出把有效记录写入 HDFS。
+- 结果：输入 5 个日志文件，Map input records=94,084，有效输出 94,056 条，
+  过滤 28 条状态码 499；输出目录 /cleanweblogs/2026_12，
+  part-r-00000 大小 26,196,610 字节，共 94,056 行。
+- jar：weblogteam16.jar；作业运行成功，Map/Reduce 任务成功完成。
+
+实验四 数据仓库
+- 数据库：logdb_WeblogTeam16（Hive 中显示为小写 logdb_weblogteam16）。
+- 外部临时表：default.staging_weblogs 映射 /cleanweblogs/2026_12。
+- 外部分区表：logs_WeblogTeam16
+  字段：ip, time_local, time_local_date, time_local_date_hour, url, quantity,
+  referer, referer_domain, user_agent, status
+  分区字段：logdate
+  HDFS 位置：/hive_data/logdb_weblogteam16/logs_weblogteam16
+- 分区：logdate=2026-11，共 94,056 行；
+  HDFS 文件：/hive_data/logdb_weblogteam16/logs_weblogteam16/logdate=2026-11/000000_0
+  大小 24,691,714 字节。
+- 注意：这里分区是 2026-11，因为原始日志数据集中在 2026 年 11 月。
+
+实验五 数据分析
+- 在 logdb_WeblogTeam16 中创建 4 个视图：
+  br_tab、br_ip_tab、all_ip_tab、ips
+- 创建 7 张结果表（因为数据月份是 2026-11，所以后缀是 _2026_11，
+  不是步骤文档示例里的 _2026_01）：
+  log_pv_2026_11、log_ip_2026_11、log_ip_br_2026_11、log_newip_2026_11、
+  log_time_2026_11、log_source_2026_11、log_browser_2026_11
+- 关键结果：
+  1) PV：总 PV 94,056，共 31 天（2026-11-01 至 2026-12-01），日均约 3,034；
+     最高 2026-11-09 7,748 次，其次 11-02 7,284、11-10 6,397；
+  2) UIP：总体独立 IP 3,815 个；单日最高 2026-11-02 289 个，日均 123.06 个；
+  3) 跳出率 BR：按“同一日期同一 IP 只有一条访问记录”口径计算；
+     每日跳出率多数在 0.0063~0.0747，按日平均 0.0439；
+     按每日访问量加权的全月整体跳出率为 0.0144（约 1.44%）；
+     2026-12-01 只有 6 次访问、跳出 4 次，跳出率 0.6667 是末端异常高点；
+  4) 新增 IP NIP：合计 3,815 个，与总体独立 IP 一致；单日最高 2026-11-02 279 个；
+  5) 每小时 PV：全月汇总最高 13 时 9,060 次，其次 11 时 7,727、14 时 7,163、
+     21 时 7,116；最低 05 时 5 次；
+  6) 来源域名：42.mytest.edu.cn 最多 80,418 次（约 85.5%）；
+     直接访问“-”10,657 次（11.33%）；hao.dongruan.cc 2,566 次（2.73%）；
+  7) 浏览器：476 种 user_agent 归为 9 类；
+     IE 23,400 次（24.88%）、QQ浏览器 18,952（20.15%）、Chrome 18,554（19.73%）、
+     搜狗浏览器 15,682（16.67%）、Edge 7,740（8.23%）、LBBROWSER 4,061（4.32%）、
+     Safari 3,538（3.76%）、Firefox 1,791（1.90%）、其他 338（0.36%）。
+
+实验六 数据导出
+- MySQL 数据库：logdb_WeblogTeam16，字符集 utf8mb4。
+- 在 MySQL 中建 7 张表，字段顺序/类型与 Hive 结果表对应：
+  log_pv_2026_11、log_ip_2026_11、log_ip_br_2026_11、log_newip_2026_11、
+  log_time_2026_11、log_source_2026_11、log_browser_2026_11。
+- 使用 Sqoop 1.4.6 export 逐表导出：
+  --connect "jdbc:mysql://localhost:3306/logdb_WeblogTeam16?..."
+  --username hive --password hive
+  --table 表名 --export-dir /user/hive/warehouse/logdb_weblogteam16.db/表名
+  --input-fields-terminated-by '\001' -m 1
+- 导出记录数：
+  log_pv 31、log_ip 31、log_ip_br 31、log_newip 31、
+  log_time 586、log_source 205、log_browser 2,217，合计 3,132 条；
+  在 MySQL 中 SELECT COUNT(*) 核对结果完全一致。
+- 建库建表过程中遇到 MySQL root 默认 auth_socket 无法密码登录，
+  后将 root 改为密码认证（root/root）；Sqoop 使用有权限的 hive 账号导出。
+- mysqldump：
+  mysqldump -uroot -proot logdb_WeblogTeam16 > /home/hadoop/test16.sql
+  生成 /home/hadoop/test16.sql，341,062 字节，包含 7 张表结构和 7 条 INSERT INTO。
+
+实验七 数据报表展示
+- 项目：/home/hadoop/PycharmProjects/WeblogTeam16
+- 技术：Python 3.10.12 + Flask 3.1.3 + PyMySQL 1.2.4 + PyEcharts 2.1.0
+  + pandas 2.3.3 + ECharts（离线 echarts.min.js）。
+- 数据来源：MySQL logdb_WeblogTeam16 的 7 张结果表。
+- 7 个图表：
+  PV 折线图、UIP 柱状图、BR 复杂折线图（含5日移动平均）、NIP 柱状图、
+  每小时 PV 柱状图、来源域名玫瑰环形饼图（支持按日期筛选）、
+  浏览器 9 类多系列复杂折线图。
+- 启动方式：
+  cd /home/hadoop/PycharmProjects/WeblogTeam16
+  python3 app.py
+  浏览器访问 http://127.0.0.1:5000/（虚拟机内）或 http://192.168.146.129:5000/（宿主机）。
+- 静态版已部署到 GitHub Pages：
+  https://arrivederci444.github.io/weblog-team16/
+  静态版不需要虚拟机开机，手机、其他电脑都能访问。
+- 页面上显示的图表是用 ECharts 根据 MySQL 真实数据画出来的，不是 AI 生成的图片；
+  AI 辅助写的是网页和绘图代码，数据来自实验五/六的真实结果。
+
+【4. 老师可能追问的问题与回答】
+--------------------------------------------------------------------
+Q1：这个实训整体在做什么？
+A：围绕“网站流量日志数据分析系统”做完整的大数据流程：Flume 采集日志到 HDFS，
+   MapReduce 清洗日志，Hive 建数据仓库并统计 7 个 KPI，Sqoop 导出到 MySQL，
+   最后用 Flask + PyEcharts + ECharts 做可视化报表页面。
+
+Q2：你们组编号是多少？数据库/表/工程名是什么？
+A：组号 16；主要名称：Flume 配置 hdfsspool16.conf、数据库 logdb_WeblogTeam16、
+   Hive 表 logs_WeblogTeam16、实验三工程 WeblogTeam16 / jar weblogteam16.jar、
+   实验七工程 WeblogTeam16。
+
+Q3：数据怎么从原始日志变成最终图表的？
+A：原始日志 42.access.log-20261201 → Flume 采集到 /weblogs/2026/12（5个文件，
+   24,485,623字节）→ MapReduce 清洗为 /cleanweblogs/2026_12（94,056行）→
+   Hive 分区表 logdate=2026-11（94,056行）→ HiveQL 生成 7 张结果表 →
+   Sqoop 导出到 MySQL → Flask 读取 MySQL 并用 ECharts 画图。
+
+Q4：为什么清洗后是 94,056 行，原始日志不是 94,084 行吗？
+A：原始日志 94,084 行，清洗时过滤了 28 条状态码 499 的记录，所以有效输出 94,056 行。
+
+Q5：Flume 为什么要分成 5 个文件？
+A：hdfsspool16.conf 中 rollSize=5242880 字节（约 5MB），原始日志 24.5MB，
+   按约 5MB 滚动生成 5 个文件；文件前缀 weblogs_，后缀 .log。
+
+Q6：Flume 配置里 Source、Channel、Sink 分别是什么？
+A：Source 是 spooldir（r1，监控 /home/hadoop/flume/source/weblogs）；
+   Channel 是 file（c1，数据目录 /home/hadoop/flume/channel/data）；
+   Sink 是 hdfs（k1，写到 hdfs://localhost:9000/weblogs/%Y/%m）。
+
+Q7：Hive 表为什么叫外部分区表？分区字段是什么？
+A：使用 CREATE EXTERNAL TABLE 指定 LOCATION，数据实际在 HDFS 目录
+   /hive_data/logdb_weblogteam16/logs_weblogteam16；
+   分区字段是 logdate，分区 logdate=2026-11，共 94,056 行。
+
+Q8：实验五结果表为什么是 _2026_11 而不是文档里的 _2026_01_2026_12？
+A：因为原始日志数据集中在 2026 年 11 月，实验五是按实际数据月份建的 Hive 结果表，
+   所以统一使用 _2026_11 后缀，实验六 MySQL 表名也保持一致。
+
+Q9：跳出率是怎么算的？
+A：按“同一日期同一 IP 只有一条访问记录（COUNT(*)=1）”视为跳出，
+   用 br_tab、br_ip_tab 统计每日跳出数，all_ip_tab 统计每日全部访问数，
+   按日期 JOIN 后用 ROUND(br_count/vv_count,4) 得到每日跳出率。
+   每日平均 0.0439，按访问量加权整体 0.0144；2026-12-01 只有 6 次访问，
+   跳出率 0.6667 属于异常高点。
+
+Q10：Sqoop 导出表为什么是 7 张？分别多少条？
+A：7 张表对应 7 个 KPI：31、31、31、31、586、205、2,217 条，合计 3,132 条；
+   导出的字段分隔符用 Hive 默认的 '\001'，-m 1 表示 1 个 Map 任务。
+
+Q11：test16.sql 是什么？
+A：实验六用 mysqldump 导出的 MySQL 数据库备份，341,062 字节，
+   包括 logdb_WeblogTeam16 的建表语句和 7 条 INSERT INTO 数据插入语句，
+   可用于恢复数据库。
+
+Q12：实验七网页是怎么来的？
+A：用 Flask 写后端路由，PyMySQL 读取 MySQL 的 7 张结果表，
+   PyEcharts 生成图表配置，前端 ECharts 根据配置画图；
+   页面模板在 templates，样式在 static/css，ECharts 库在 static/js。
+   运行 python3 app.py 后访问 5000 端口。
+
+Q13：网页上的柱状图/饼图是 AI 生成的吗？
+A：不是 AI 生成的图片，是 ECharts 根据 MySQL 真实数据实时绘制的；
+   AI 只是辅助写了网页和绘图代码，数据是实验五/六真实统计结果。
+
+Q14：如果改参数，改哪里？
+A：Flume 改 /opt/flume-1.9.0/conf/hdfsspool16.conf（rollSize、batchSize、hdfs.path 等），
+   改完重启 Flume；
+   Hive 改 exp4.sql/exp5.sql 中的日期、LIMIT、表名等，重新 hive -f 执行；
+   Sqoop 改 exp6_sqoop_all.sh 中 --table、--export-dir、-m 等；
+   Flask 改 /home/hadoop/PycharmProjects/WeblogTeam16/app.py：
+   - 端口：最后一行 app.run(..., port=5000) 改成 5001，重启 python3 app.py；
+   - 标题：chart_pv() 等函数里的 title_opts('标题', '副标题')；
+   - 颜色：文件开头 PALETTE 颜色数组；
+   - SQL：chart_pv() 等函数里的 SELECT 语句（如加 WHERE 日期条件）；
+   - 来源饼图前 5 名：chart_source() 的 pairs[:5] / pairs[5:]；
+   - 图表高度：base_chart() 的 height='640px' 和 style.css 的 .chart height；
+   改完 Flask 要 Ctrl+C 停掉后重新 python3 app.py（debug=False 不会自动重载）。
+
+Q15：怎么启动 Flink/Hadoop/Hive/Flask？（注意不是 Flink，是 Flume）
+A：Hadoop：/opt/hadoop-3.1.2/sbin/start-all.sh，jps 查看进程；
+   Flume：/opt/flume-1.9.0/bin/flume-ng agent -n a1 -c conf -f conf/hdfsspool16.conf ...；
+   Hive：/opt/apache-hive-3.1.2-bin/bin/hive -f /home/hadoop/exp5.sql 2>/dev/null；
+   Flask：cd /home/hadoop/PycharmProjects/WeblogTeam16 && python3 app.py。
+
+Q16：为什么启动的网页在 192.168.146.129:5000 别人打不开？
+A：192.168.146.129 是 VMware 虚拟机 NAT 网段地址，只有宿主机和虚拟机内部能访问；
+   队友看静态版直接打开 GitHub Pages 链接即可，不需要虚拟机；
+   如果同一局域网要看动态版，需要在 Windows 做端口转发或用桥接模式。
+
+Q17：报告中哪些是自己的内容，哪些是老师/模板？
+A：格式参考老师给的实践报告模板；七份独立报告和综合报告的文字、数据、
+   截图均来自第16小组实际运行结果；队友的最终模板基本是空白框架，
+   只参考格式，没有照抄内容。
+
+Q18：如果老师要看命令和代码？
+A：附录一 KPI.java、附录二 LogCleaner.java、附录三/四 HiveQL、
+   附录五 MySQL/Sqoop/mysqldump、附录六 app.py；
+   在线仓库和压缩包里都有源码文件。
+
+【5. 最后提醒（队友只需记住这几句）】
+--------------------------------------------------------------------
+1）这个项目 = Flume采集 → HDFS → MapReduce清洗 → Hive数据仓库/分析 → Sqoop导出 → MySQL → Flask/ECharts可视化。
+2）我们组是第16小组，核心名称带 16：hdfsspool16.conf、logdb_WeblogTeam16、logs_WeblogTeam16、WeblogTeam16。
+3）核心数据：原始日志 94,084 行 / 24,485,623 字节；清洗后 94,056 行 / 26,196,610 字节；
+   Hive 分区 2026-11 共 94,056 行；Sqoop 导出 7 张表合计 3,132 条；
+   PV 94,056，独立 IP 3,815，新增 IP 3,815，最高单日 PV 7,748（2026-11-09）。
+4）在线看网页：https://arrivederci444.github.io/weblog-team16/
+5）不会操作时不要乱删文件；报告和资料在“完成版”“最终”文件夹和压缩包里都有备份。

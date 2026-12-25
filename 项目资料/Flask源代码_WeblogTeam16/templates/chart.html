@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} - 第16小组 网站流量日志数据分析报表系统{% endblock %}
+{% block content %}
+<section class="chart-head">
+  <div>
+    <h2>{{ meta.name }} <span class="badge">{{ meta.kind }}</span></h2>
+    <p>{{ meta.desc }}</p>
+  </div>
+  {% if active == 'source' %}
+  <label class="date-picker">统计日期：
+    <select id="dateSelect">
+      <option value="all">全部日期汇总（2026-11）</option>
+      {% for d in dates %}
+      <option value="{{ d }}">{{ d }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+</section>
+
+<section class="chart-card">
+  <div id="chart" class="chart"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var chart = echarts.init(document.getElementById('chart'));
+    var initialOption = {{ option_json | safe }};
+    chart.setOption(initialOption, true);
+    function load(url) {
+      fetch(url).then(function (r) { return r.json(); }).then(function (opt) {
+        if (opt.error) { console.error(opt.error); return; }
+        chart.setOption(opt, true);
+      }).catch(function (e) { console.error(e); });
+    }
+    var sel = document.getElementById('dateSelect');
+    if (sel) {
+      sel.addEventListener('change', function () {
+        load('/api/option/source?date=' + encodeURIComponent(this.value));
+      });
+    }
+    window.addEventListener('resize', function () { chart.resize(); });
+  })();
+</script>
+{% endblock %}
